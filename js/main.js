@@ -44,7 +44,7 @@ const KW_RE = /(?<![\p{L}])(Garde|Exposé|Ébranlé|Hardiesse|Provocation|Ordres
 const kwKey = (k) => (k === 'Ordres' ? 'Ordre' : k);
 
 function fmt(text) {
-  return esc(text)
+  return esc(text).replace(/ ([:;!?])/g, '\u00a0$1')
     .replace(/(?<![\p{L}\d])([+−-]?\d+)(?![\p{L}\d])/gu, '<b class="n">$1</b>')
     .replace(KW_RE, '<b class="kw">$1</b>');
 }
@@ -864,16 +864,15 @@ function renderReward() {
       <p class="kicker">Victoire : ${esc(rw.title)}</p>
       <h2>Le butin du combat</h2>
       <ul class="loot">
-        <li>${icon('doublon')}<span><b>+${rw.gold}</b> doublons</span></li>
+        <li>${icon('doublon')}<span><b>+${rw.gold} doublons</b></span></li>
         ${rw.relic ? `<li class="loot-relic">${icon(RELICS[rw.relic].glyph)}<span><b>${esc(RELICS[rw.relic].name)}</b><small>${esc(RELICS[rw.relic].desc)}</small></span></li>` : ''}
         ${rw.revived.length ? `<li>${icon('pavillon')}<span>On ne laisse personne derrière : <b>${esc(rw.revived.join(', '))}</b> se relève.</span></li>` : ''}
       </ul>
     </header>
     <section class="reward-pick">
-      <h3>Une carte rejoint le deck</h3>
-      <p class="sub">Choisis-en une, ou passe. Chaque carte appartient à un pirate.</p>
+      <h3>Choisis une carte pour ton deck</h3>
       <div class="offer reveal">${rw.choices.map((id, i) => cardHTML(id, { both: true, attr: `data-take="${id}"`, style: `--d:${150 + i * 130}ms` })).join('')}</div>
-      <div class="row-actions center"><button class="btn-ghost" data-action="skip">Passer</button></div>
+      <div class="row-actions center"><button class="btn-ghost" data-action="skip">Ne rien prendre</button></div>
     </section>
   </main>`;
 }
