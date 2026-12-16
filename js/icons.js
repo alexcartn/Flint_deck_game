@@ -37,6 +37,8 @@ export const ICONS = {
   debuff: s('<path d="M12 4v15M6 13l6 6 6-6"/>'),
   invoc: s('<circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M18 8v6M15 11h6"/>'),
   carte: s('<path d="M4 6h16v12H4z"/><path d="M8 10h8M8 13h5"/>'),
+  son: s('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  muet: s('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
 };
 
 export const icon = (name, cls = '') => `<span class="ico ${cls}">${ICONS[name] || ''}</span>`;

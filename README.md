@@ -14,7 +14,11 @@ python3 -m http.server 8000
 
 puis d'ouvrir http://localhost:8000. Sur GitHub Pages, il tourne tel quel depuis la racine de la branche `master`.
 
-Raccourcis en combat : touches 1 à 9 pour jouer une carte, E pour finir le tour, Échap pour annuler une cible.
+En combat, on fait glisser les cartes comme dans Slay the Spire : une attaque se tire vers l'ennemi visé (une flèche de visée apparaît), une parade ou une manœuvre se lâche au-dessus de la ligne de jeu. Le clic fonctionne aussi.
+
+Raccourcis : touches 1 à 9 pour jouer une carte, E pour finir le tour, Échap pour annuler une cible.
+
+Le son est entièrement synthétisé dans le navigateur (aucun fichier audio) : ambiance de vide et de coque qui grince, coups, parades, dés, pièces, cartes. Le bouton haut-parleur le coupe.
 
 ## Les règles en bref
 
@@ -30,7 +34,10 @@ Raccourcis en combat : touches 1 à 9 pour jouer une carte, E pour finir le tour
 - `js/data.js` : pirates, cartes, ennemis, rencontres, trésors. On équilibre ici.
 - `js/events.js` : les événements narratifs et leurs choix.
 - `js/engine.js` : le moteur de combat (aucun accès au DOM).
-- `js/main.js` : la boucle de partie, la carte, les écrans et l'interface.
+- `js/main.js` : la boucle de partie, la carte, les écrans, le glisser-déposer et l'interface.
+- `js/audio.js` : les sons synthétisés (Web Audio) et l'ambiance.
+- `js/art.js` : le cadrage de l'illustration de chaque carte dans les images du guide.
+- `js/sky.js` : le ciel étoilé animé.
 - `css/style.css` : la direction visuelle (livre de bord, parchemin, registre de la Compagnie).
 - `assets/img/` : illustrations extraites du guide du scénario.
 
