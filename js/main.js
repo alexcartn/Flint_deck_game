@@ -8,6 +8,7 @@ import {
 import { icon } from './icons.js';
 import { artStyle } from './art.js';
 import { startSky } from './sky.js';
+import { morph } from './morph.js';
 import { sfx, unlock, toggle as toggleSound, isEnabled as soundOn } from './audio.js';
 
 const SAVE_KEY = 'flint-run-v1';
@@ -187,7 +188,7 @@ function hud() {
   const relics = run.relics.map((id) => `<button class="relic ${id === 'fragment' ? 'heart' : ''}" data-relic="${id}" aria-label="${esc(RELICS[id].name)}">${icon(RELICS[id].glyph)}<span class="tip"><b>${esc(RELICS[id].name)}</b>${esc(RELICS[id].desc)}</span></button>`).join('');
   return `
   <header class="hud">
-    <div class="hud-brand"><span class="mark">Le Cœur de Flint</span><span class="act">Acte I · vers Rouille-Basse</span></div>
+    <div class="hud-brand"><span class="mark">Le Cœur de Flint</span><span class="act">Acte I, vers Rouille-Basse</span></div>
     <dl class="hud-stats">
       <div class="stat ${run.hull <= run.maxHull * 0.3 ? 'low' : ''}" tabindex="0">${icon('coque')}<dt>Coque</dt><dd>${run.hull}<small>/${run.maxHull}</small></dd><span class="tip"><b>Coque</b>Les points de vie de la Veuve Rouge. À 0, le navire sombre.</span></div>
       <div class="stat cohesion ${run.cohesion <= 1 ? 'low' : ''}" tabindex="0">${icon('pavillon')}<dt>Cohésion</dt><dd>${pips}</dd><span class="tip"><b>Cohésion ${run.cohesion}/5</b>À 4 ou plus : une carte de plus au premier tour. À 1 ou moins : un Ordre de moins. À 0 : mutinerie.</span></div>
@@ -201,8 +202,6 @@ function hud() {
     </div>
   </header>`;
 }
-
-const TYPE_ICON = { Attaque: 'attaque', Parade: 'garde', 'Manœuvre': 'longuevue', Jet: 'des', Pouvoir: 'buff', Fardeau: 'registre' };
 
 function cardHTML(card, { mode = 'pont', both = false, playable = true, idx = null, selected = false, price = null, attr = '', style = '', tip = true } = {}) {
   const id = card.id || card;
@@ -224,13 +223,12 @@ function cardHTML(card, { mode = 'pont', both = false, playable = true, idx = nu
     ${idx !== null ? `data-hand="${idx}"` : ''} data-card="${id}" ${card.uid ? `data-uid="${card.uid}"` : ''} ${attr} style="${style}">
     <span class="c-frame">
       <span class="c-name">${esc(def.name)}</span>
-      <span class="c-art" style="${artStyle(id)}"><span class="c-ico">${icon(TYPE_ICON[def.type] || 'carte')}</span></span>
-      <span class="c-owner">${owner ? esc(owner.short) : 'Compagnie'}<i>·</i>${esc(def.type)}</span>
+      <span class="c-art" style="${artStyle(id)}"></span>
+      <span class="c-owner">${owner ? esc(owner.short) : 'Compagnie'}</span>
       <span class="c-text"><span class="c-body">${text}</span></span>
       ${def.exhaust ? '<span class="c-foot">Épuisée après usage</span>' : ''}
     </span>
     <span class="seal" aria-label="Coût ${def.cost} Ordre">${def.cost}</span>
-    ${def.rarity === 'rare' ? '<span class="gem" aria-hidden="true"></span>' : ''}
     ${price !== null ? `<span class="price">${icon('doublon')}${price}</span>` : ''}
     ${tipHTML}
   </button>`;
@@ -247,7 +245,7 @@ function render() {
   ui.forceEnter = false;
   ui.lastScreen = ui.screen;
   app.dataset.screen = ui.screen;
-  app.innerHTML = fn() + renderOverlay();
+  morph(app, fn() + renderOverlay());
   if (changed && !reduceMotion) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); }
   settleBars();
 }
@@ -274,7 +272,7 @@ function renderTitle() {
         <button class="btn-link" data-action="code">Le Code des pirates</button>
       </div>
       <ul class="title-crew">${CREW_ORDER.map((id) => `<li><span class="face" style="background-image:url(${PIRATES[id].img})"></span><span><b>${esc(PIRATES[id].short)}</b>${esc(PIRATES[id].role)}</span></li>`).join('')}</ul>
-      <p class="fine">Prototype · Acte I : de la cale de l'Aurelia à Rouille-Basse</p>
+      <p class="fine">Prototype de l'Acte I : de la cale de l'Aurelia à Rouille-Basse</p>
     </div>
   </section>`;
 }
@@ -405,7 +403,7 @@ function diceHTML(r) {
   return `
   <div class="roll o-${r.outcome}" data-nat="${r.nat}">
     <span class="d20"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 21.5 7v10L12 22.5 2.5 17V7z" class="d20-body"/><path d="M12 1.5 6.5 15h11zM2.5 7l4 8M21.5 7l-4 8M6.5 15 12 22.5 17.5 15" class="d20-facets"/></svg><b>${r.nat}</b></span>
-    <span class="roll-math"><small>${esc(r.who)} · ${esc(STATS[r.stat])}</small><span class="eq">${r.nat} + ${r.bonus} = <b>${r.total}</b> <small>seuil ${r.dc}</small></span></span>
+    <span class="roll-math"><small>${esc(r.who)}, ${esc(STATS[r.stat])}</small><span class="eq">${r.nat} + ${r.bonus} = <b>${r.total}</b> <small>seuil ${r.dc}</small></span></span>
     <span class="roll-verdict">${VERDICT[r.outcome]}${r.rerolled ? ' <small>dé relancé</small>' : ''}</span>
   </div>`;
 }
@@ -497,7 +495,7 @@ async function beginCombat(enc) {
 }
 
 function tutorialNote() {
-  return `<div class="note"><p class="kicker">Le Code, en bref</p><p>Chaque carte appartient à un pirate et coûte des <b>Ordres</b> (le sceau en bas à gauche).</p><p>L'étiquette au-dessus de chaque ennemi annonce son prochain coup et le pirate <b>visé</b>.</p><p>La <b>Garde</b> protège tout l'équipage pendant le tour ennemi.</p></div>`;
+  return `<div class="note"><p class="kicker">Le Code, en bref</p><p>Chaque carte appartient à un pirate et coûte des <b>Ordres</b> (le sceau en bas à gauche).</p><p>Au-dessus de chaque ennemi : son prochain coup et le pirate <b>visé</b>. Survole-le pour le détail.</p><p>La <b>Garde</b> protège tout l'équipage pendant le tour ennemi.</p></div>`;
 }
 
 function crewPanel(c) {
@@ -535,39 +533,36 @@ function intentHTML(e, c) {
   const m = e.intent;
   if (!m) return '';
   const parts = [];
+  const said = [];
   let danger = 0;
   if (m.dmg) {
     const d = intentDamage(run, e);
     danger = d * (m.hits || 1);
     const tgt = c.mode === 'pont' && m.target ? PIRATES[c.st.provoc ? 'gorrath' : m.target] : null;
-    parts.push(`<span class="it atk">${icon('attaque')}<b>${d}${m.hits > 1 ? `<small>×${m.hits}</small>` : ''}</b>${tgt ? `<span class="it-target"><span class="face" style="background-image:url(${tgt.img})"></span>${esc(tgt.short)}</span>` : (c.mode === 'naval' ? '<span class="it-target">coque</span>' : '')}</span>`);
+    parts.push(`<span class="it atk">${icon('attaque')}<b>${d}${m.hits > 1 ? `<small>×${m.hits}</small>` : ''}</b>${tgt ? `<span class="face" style="background-image:url(${tgt.img})"></span>` : ''}</span>`);
+    said.push(`${d}${m.hits > 1 ? ` × ${m.hits}` : ''} dégâts ${tgt ? `à ${tgt.short}` : c.mode === 'naval' ? 'à la coque' : ''}`);
   }
-  if (m.block) parts.push(`<span class="it def">${icon('garde')}<b>${m.block}</b></span>`);
-  if (m.self) parts.push(`<span class="it buff">${icon('buff')}${esc(STATUSES[m.self.s].name)}</span>`);
-  if (m.apply) parts.push(`<span class="it debuff">${icon('debuff')}${esc(STATUSES[m.apply.s].name)}</span>`);
-  if (m.addCard) parts.push(`<span class="it debuff">${icon('carte')}Dette ×${m.addCard.n}</span>`);
-  if (m.summon) parts.push(`<span class="it buff">${icon('invoc')}Renfort</span>`);
-  return `<span class="intent ${danger >= 12 ? 'heavy' : ''}"><span class="it-name">${esc(m.name)}</span><span class="it-row">${parts.join('')}</span></span>`;
+  if (m.block) { parts.push(`<span class="it def">${icon('garde')}<b>${m.block}</b></span>`); said.push(`se protège de ${m.block}`); }
+  if (m.self) { parts.push(`<span class="it buff">${icon('buff')}</span>`); said.push(`gagne ${STATUSES[m.self.s].name} ${m.self.n}`); }
+  if (m.apply) { parts.push(`<span class="it debuff">${icon('debuff')}</span>`); said.push(`inflige ${STATUSES[m.apply.s].name} ${m.apply.n}`); }
+  if (m.addCard) { parts.push(`<span class="it debuff">${icon('carte')}</span>`); said.push(`glisse ${m.addCard.n} Dettes dans ton deck`); }
+  if (m.summon) { parts.push(`<span class="it buff">${icon('invoc')}</span>`); said.push('appelle un renfort'); }
+  return `<span class="intent ${danger >= 12 ? 'heavy' : ''}">${parts.join('')}<span class="tip"><b>${esc(m.name)}</b>${esc(said.join(', ').replace(/^./, (x) => x.toUpperCase()))}.</span></span>`;
 }
-
-const POSTER_HEAD = { boss: 'Registre de la Compagnie', elite: 'Avis de recherche', foe: 'Signalement' };
 
 function enemiesPanel(c) {
   const targeting = ui.selected !== null;
   queueMicrotask(() => c.enemies.forEach((e) => { if (e.hp <= 0) ui.stamped.add(e.uid); }));
   return `<section class="foes" aria-label="Adversaires">${c.enemies.map((e, i) => `
     <button class="foe ${e.hp <= 0 ? 'dead' : ''} ${e.elite ? 'elite' : ''} ${e.boss ? 'boss' : ''} ${targeting && e.hp > 0 ? 'targetable' : ''}"
-      data-enemy="${e.uid}" ${e.hp <= 0 ? 'disabled' : ''} style="--tilt:${((hash(e.uid) - 0.5) * 3.2).toFixed(2)}deg;--i:${i}">
-      ${e.hp > 0 ? intentHTML(e, c) : '<span class="intent gone"><span class="it-name">Hors d\'état de nuire</span></span>'}
+      data-enemy="${e.uid}" ${e.hp <= 0 ? 'disabled' : ''} aria-label="${esc(e.name)}, ${e.hp} sur ${e.max}" style="--tilt:${((hash(e.uid) - 0.5) * 3.2).toFixed(2)}deg;--i:${i}">
+      ${e.hp > 0 ? intentHTML(e, c) : '<span class="intent gone">hors combat</span>'}
       <span class="poster">
         <span class="pin" aria-hidden="true"></span>
-        <span class="p-head">${POSTER_HEAD[e.boss ? 'boss' : e.elite ? 'elite' : 'foe']}</span>
-        <span class="medallion">${icon(e.emblem)}</span>
-        <span class="f-name">${esc(e.name)}</span>
-        <span class="f-title">${esc(e.title)}</span>
-        ${e.elite ? '<span class="bounty">Prime : 250 doublons</span>' : ''}
-        <span class="f-hp">${bar(`e:${e.uid}`, e.hp, e.max, 'foe-bar')}<span class="f-hp-num"><b>${e.hp}</b><small>/${e.max}</small></span></span>
+        <span class="f-art ${c.enemies.slice(0, i).some((x) => x.id === e.id) ? 'mirror' : ''}" style="background-image:url(assets/img/foes/${e.id}.jpg)"></span>
         ${e.block ? `<span class="f-block">${icon('garde')}<b>${e.block}</b></span>` : ''}
+        <span class="f-name">${esc(e.name)}</span>
+        <span class="f-hp">${bar(`e:${e.uid}`, e.hp, e.max, 'foe-bar')}<span class="f-hp-num"><b>${e.hp}</b><small>/${e.max}</small></span></span>
         <span class="chips">${statusChips(e.st)}</span>
         ${e.hp <= 0 ? `<span class="stamp ${ui.stamped.has(e.uid) ? 'old' : ''}">Réglé</span>` : ''}
       </span>
@@ -598,10 +593,7 @@ function renderCombat() {
   ${hud()}
   <main class="combat-screen mode-${c.mode} ${ui.busy && !ui.intro ? 'enemy-phase' : ''} ${ui.intro ? 'intro' : ''}">
     <div class="combat-bg" style="background-image:url(${img(c.bg)})"></div>
-    <div class="combat-head">
-      <p class="kicker">${c.mode === 'naval' ? 'Combat naval' : 'Combat sur le pont'} · Tour ${c.turn}</p>
-      <h2>${esc(c.title)}</h2>
-    </div>
+    <div class="combat-head"><h2>${esc(c.title)}</h2><span class="turn">Tour ${c.turn}</span></div>
     <div class="arena">
       ${crewPanel(c)}
       <div class="stage" data-stage>${stage}</div>
@@ -616,8 +608,8 @@ function renderCombat() {
       <div class="hand" style="--n:${c.hand.length}">${handHTML(c)}</div>
       <button class="pile discard" data-action="pile-discard" aria-label="Voir la défausse"><span class="pile-back">${c.discard.length > 1 ? '<i></i>' : ''}${c.discard.length > 0 ? '<i></i>' : ''}</span><b>${c.discard.length}</b><span>Défausse</span></button>
       <div class="turn-actions">
-        ${run.relics.includes('fragment') ? `<button class="saut ${canSaut ? 'ready' : ''}" data-action="saut" ${canSaut ? '' : 'disabled'}>${icon('coeur')}<span><b>${c.sautUsed ? 'Saut utilisé' : 'Saut du Cœur'}</b><small>Pioche 2, +1 Ordre, Cicatrice +1</small></span></button>` : ''}
-        <button class="btn-primary end-turn ${!ui.busy && !c.hand.some((x) => isPlayable(run, x)) ? 'nudge' : ''}" data-action="end" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'Tour ennemi…' : 'Fin du tour'}<small>touche E</small></button>
+        ${run.relics.includes('fragment') ? `<button class="saut ${canSaut ? 'ready' : ''}" data-action="saut" ${canSaut ? '' : 'disabled'} title="Pioche 2 cartes, +1 Ordre, Cicatrice +1. Une fois par combat.">${icon('coeur')}<b>${c.sautUsed ? 'Saut utilisé' : 'Saut du Cœur'}</b></button>` : ''}
+        <button class="btn-primary end-turn ${!ui.busy && !c.hand.some((x) => isPlayable(run, x)) ? 'nudge' : ''}" data-action="end" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'Tour ennemi…' : 'Fin du tour'}</button>
       </div>
       ${ui.selected !== null ? '<p class="target-hint">Choisis une cible <span>Échap pour annuler</span></p>' : ''}
     </footer>
@@ -628,7 +620,7 @@ function renderCombat() {
 function clickCard(i) {
   const c = run.combat;
   if (!c) return;
-  if (ui.busy || c.over) return;
+  if (ui.busy || ui.feeding || c.over) return;
   const card = c.hand[i];
   if (!card) return;
   if (!isPlayable(run, card)) {
@@ -672,6 +664,7 @@ async function flyCard(i, targetUid) {
 
 async function doPlay(i, target) {
   const c = run.combat;
+  if (!c || ui.busy || ui.feeding || c.over) return;
   ui.selected = null;
   ui.busy = true;
   await flyCard(i, target);
@@ -679,14 +672,16 @@ async function doPlay(i, target) {
   ui.busy = false;
   ui.stage = null;
   render();
+  ui.feeding = true;
   await playFeed();
-  if (c.over) finishCombat();
+  ui.feeding = false;
+  if (c.over && run.combat === c) finishCombat();
 }
 
 async function doEndTurn() {
   const c = run.combat;
   if (!c) return;
-  if (ui.busy || c.over) return;
+  if (ui.busy || ui.feeding || c.over) return;
   ui.busy = true;
   ui.selected = null;
   await discardHand();
@@ -720,7 +715,7 @@ async function doEndTurn() {
   ui.stage = null;
   render();
   drawSounds();
-  if (c.over) finishCombat();
+  if (c.over && run.combat === c) finishCombat();
 }
 
 // La main part vers la défausse, carte par carte.
@@ -827,6 +822,7 @@ function flashHint(t) {
 
 function finishCombat() {
   const c = run.combat;
+  if (!c) return;
   if (c.over === 'mutiny') return showEnding('mutinerie');
   if (c.over === 'lose') return showEnding(c.mode === 'naval' ? 'naufrage' : 'defaite');
   run.stats.fights++;
@@ -869,7 +865,7 @@ function renderReward() {
   ${hud()}
   <main class="reward-screen">
     <header class="reward-head">
-      <p class="kicker">Victoire · ${esc(rw.title)}</p>
+      <p class="kicker">Victoire : ${esc(rw.title)}</p>
       <h2>Le butin du combat</h2>
       <ul class="loot">
         <li>${icon('doublon')}<span><b>+${rw.gold}</b> doublons</span></li>
@@ -920,9 +916,9 @@ function renderShop() {
   <main class="shop-screen">
     <header class="shop-head" style="background-image:url(${img(port ? 'rouille-basse' : 'bazar')})">
       <div>
-        <p class="kicker">${port ? 'Rouille-Basse · le marché' : 'Rencontre en route'}</p>
+        <p class="kicker">${port ? 'Le marché de Rouille-Basse' : 'Rencontre en route'}</p>
         <h2>${port ? 'Les étals du port franc' : 'Un marchand ambulant'}</h2>
-        <p class="sub">${icon('doublon')} ${run.gold} doublons en poche${run.relics.includes('carnet') ? ' · rabais du carnet de quarante ports' : ''}</p>
+        <p class="sub">${icon('doublon')} ${run.gold} doublons en poche${run.relics.includes('carnet') ? ', rabais du carnet de quarante ports' : ''}</p>
       </div>
       <button class="btn-primary" data-action="leave-shop">${port ? 'Retour au port' : 'Reprendre la route'}</button>
     </header>
@@ -1058,7 +1054,7 @@ app.addEventListener('click', (ev) => {
   if (d.choice !== undefined || d.rest || d.take || d.buy !== undefined || d.relicbuy !== undefined || d.service !== undefined) sfx(d.buy !== undefined || d.relicbuy !== undefined || d.service !== undefined ? 'coin' : 'click');
   if (d.action) {
     switch (d.action) {
-      case 'new': clearSave(); ui.overlay = null; newRun(); return;
+      case 'new': goLandscape(); clearSave(); ui.overlay = null; newRun(); return;
       case 'mute': toggleSound(); if (soundOn()) sfx('click'); return render();
       case 'resume': run = loadSave(); run.combat = null; return showMap();
       case 'title': ui.screen = 'title'; return render();
@@ -1159,7 +1155,7 @@ function endDrag(play) {
 
 app.addEventListener('pointerdown', (e) => {
   const el = e.target.closest('.hand .card');
-  if (!el || e.button !== 0 || ui.busy || ui.screen !== 'combat') return;
+  if (!el || e.button !== 0 || ui.busy || ui.feeding || ui.screen !== 'combat') return;
   unlock();
   const r = el.getBoundingClientRect();
   Object.assign(dragState, { active: true, started: false, el, i: Number(el.dataset.hand), x0: e.clientX, y0: e.clientY, cx: r.left + r.width / 2, cy: r.top + r.height / 2, hover: null, ready: false });
@@ -1253,4 +1249,18 @@ window.flint = {
 };
 
 startSky(document.getElementById('sky'));
+
+// Sur téléphone, plein écran et paysage quand le navigateur l'accepte (Android surtout).
+function goLandscape() {
+  if (!matchMedia('(pointer: coarse)').matches || document.fullscreenElement) return;
+  const el = document.documentElement;
+  if (!el.requestFullscreen) return;
+  el.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+}
+
+// Préchargement discret des illustrations : aucun fond ne doit apparaître « à vide ».
+const PRELOAD = ['couverture', 'carte', 'cale', 'rouille-basse', 'phare', 'relais', 'gueule', 'bazar', 'brume', 'pulsar', 'cimetiere', 'sunny', 'gorrath', 'kirivex', 'rosso']
+  .map(img).concat(['garde_aurelia', 'garde_compagnie', 'matelot', 'pillard', 'tromblon', 'cotre', 'sloop', 'sablerouge', 'creature', 'corbel'].map((f) => `assets/img/foes/${f}.jpg`));
+const preload = () => PRELOAD.forEach((src) => { const i = new Image(); i.decoding = 'async'; i.src = src; });
+if ('requestIdleCallback' in window) requestIdleCallback(preload, { timeout: 2500 }); else setTimeout(preload, 800);
 render();

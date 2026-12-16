@@ -2,7 +2,10 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="screen-orientation" content="landscape">
   <title>Le Cœur de Flint</title>
   <meta name="description" content="Un deck-building de piraterie spatiale : quatre pirates, un éclat de cristal rouge, et la galaxie d'Andromède à traverser.">
   <meta name="theme-color" content="#1c1730">
@@ -15,6 +18,11 @@
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
   <div id="app" aria-live="polite"></div>
+  <div class="rotate-hint" role="alert">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>
+    <b>Tourne ton téléphone</b>
+    <p>Le Cœur de Flint se joue à l'horizontale, comme une table de cartes.</p>
+  </div>
   <noscript>Le Cœur de Flint a besoin de JavaScript pour lever l'ancre.</noscript>
   <script type="module" src="js/main.js"></script>
 </body>

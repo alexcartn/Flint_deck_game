@@ -16,6 +16,10 @@ puis d'ouvrir http://localhost:8000. Sur GitHub Pages, il tourne tel quel depuis
 
 En combat, on fait glisser les cartes comme dans Slay the Spire : une attaque se tire vers l'ennemi visé (une flèche de visée apparaît), une parade ou une manœuvre se lâche au-dessus de la ligne de jeu. Le clic fonctionne aussi.
 
+Sur téléphone, le jeu se joue à l'horizontale, comme Slay the Spire mobile : tout le combat tient sur un écran, on appuie sur une carte pour la lire en grand et on la fait glisser pour la jouer. En lançant une partie, le jeu passe en plein écran et se verrouille en paysage quand le navigateur l'accepte (Android) ; sinon un écran invite à tourner le téléphone.
+
+Au bureau, survoler l'intention d'un ennemi (au-dessus de son avis de recherche) détaille son prochain coup.
+
 Raccourcis : touches 1 à 9 pour jouer une carte, E pour finir le tour, Échap pour annuler une cible.
 
 Le son est entièrement synthétisé dans le navigateur (aucun fichier audio) : ambiance de vide et de coque qui grince, coups, parades, dés, pièces, cartes. Le bouton haut-parleur le coupe.
@@ -35,11 +39,12 @@ Le son est entièrement synthétisé dans le navigateur (aucun fichier audio) : 
 - `js/events.js` : les événements narratifs et leurs choix.
 - `js/engine.js` : le moteur de combat (aucun accès au DOM).
 - `js/main.js` : la boucle de partie, la carte, les écrans, le glisser-déposer et l'interface.
+- `js/morph.js` : le rendu incrémental. Chaque action ne met à jour que ce qui change dans la page, sans redessiner les fonds ni les portraits.
 - `js/audio.js` : les sons synthétisés (Web Audio) et l'ambiance.
 - `js/art.js` : le cadrage de l'illustration de chaque carte dans les images du guide.
 - `js/sky.js` : le ciel étoilé animé.
 - `css/style.css` : la direction visuelle (livre de bord, parchemin, registre de la Compagnie).
-- `assets/img/` : illustrations extraites du guide du scénario.
+- `assets/img/` : illustrations extraites du guide du scénario. `assets/img/foes/` contient les portraits des ennemis, recadrés dans ces mêmes scènes.
 
 Ajouter une carte : une entrée dans `CARDS` avec un `owner`, un `cost`, une `rarity` et ses effets `pont` et `naval`. Elle apparaît automatiquement dans les récompenses et chez les marchands.
 

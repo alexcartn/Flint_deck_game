@@ -7,7 +7,7 @@ import { ENCOUNTERS, RUMEURS } from './data.js';
 
 export const EVENTS = {
   prologue: {
-    kicker: 'Acte I · Prologue', title: 'La cale de la Veuve Rouge', img: 'cale',
+    kicker: 'Acte I, Prologue', title: 'La cale de la Veuve Rouge', img: 'cale',
     body: [
       'La cale de la Veuve Rouge sent le fer, l\'huile chaude et la poussière de comètes. Au-dessus de vos têtes, la coque craque doucement, comme un vieux navire qui se remet d\'une longue nuit.',
       'Il y a trois jours, vous avez abordé l\'Aurelia, un cargo marchand trop lourd et trop fier. Lingots, bobines de soie stellaire, pièces de la Compagnie qui tintent entre vos doigts.',
@@ -26,7 +26,7 @@ export const EVENTS = {
   },
 
   fragment: {
-    kicker: 'Acte I · Prologue', title: 'Quelque chose de tiède', img: 'cale',
+    kicker: 'Acte I, Prologue', title: 'Quelque chose de tiède', img: 'cale',
     body: [
       'Au fond d\'une caisse scellée de papiers de douane, vos doigts se referment sur quelque chose de tiède.',
       'Un éclat de cristal rouge, qui pulse faiblement. Tourné dans la main, il luit plus fort dans une direction précise. Les papiers indiquent qu\'il était expédié discrètement vers un acheteur de la Compagnie.',
@@ -167,7 +167,7 @@ export const EVENTS = {
   },
 
   rouillebasse: {
-    kicker: 'Acte I · Le port de départ', title: 'Rouille-Basse', img: 'rouille-basse',
+    kicker: 'Acte I, Le port de départ', title: 'Rouille-Basse', img: 'rouille-basse',
     body: [
       'Un astéroïde mort, évidé de l\'intérieur par des générations de mineurs, puis colonisé par ceux qui n\'avaient plus de place ailleurs. Ses ruelles sont coiffées de cloches de verre pressurisées où l\'air sent le fer chaud, l\'huile et le rhum bon marché.',
       'Ici, personne ne pose de question sur la provenance de votre butin. Mais des regards se tournent vers l\'équipage : quelqu\'un a vu le fragment luire.',
@@ -180,7 +180,7 @@ export const EVENTS = {
   },
 
   barbara: {
-    kicker: 'Acte I · Rouille-Basse', title: 'La Capitaine Barbara', img: 'relais',
+    kicker: 'Acte I, Rouille-Basse', title: 'La Capitaine Barbara', img: 'relais',
     body: [
       'Grande, élégante, une longue cicatrice qui lui barre la gorge et un rire qu\'on entend d\'un bout à l\'autre du Singe Étoilé. La capitaine de la Vipère d\'Ambre pose une bourse lourde sur la table.',
       '« Je ne vais pas vous mentir : je veux ce petit caillou tiède. Trois cents doublons. C\'est plus que ce que vous verrez dans toute votre vie. »',
