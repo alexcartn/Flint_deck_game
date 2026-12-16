@@ -81,6 +81,7 @@ const NODE_LABEL = {
   pont: 'Combat sur le pont', naval: 'Combat naval', event: 'Rencontre', elite: 'Élite',
   repos: 'Mouillage', marchand: 'Marchand', port: 'Rouille-Basse', start: 'La Veuve Rouge',
 };
+const NODE_SHORT = { pont: 'Abordage', naval: 'Bataille navale', event: 'Rencontre', elite: 'Élite', repos: 'Mouillage', marchand: 'Marchand', port: 'Rouille-Basse' };
 const NODE_DESC = {
   pont: 'Abordage : les ennemis visent un pirate précis.',
   naval: 'Bataille de bordées : la coque encaisse les coups.',
@@ -132,7 +133,7 @@ async function enterNode(id) {
   const n = nodeById(id);
   // Le navire glisse jusqu'au nœud choisi.
   const token = app.querySelector('.token');
-  const target = app.querySelector(`[data-node="${id}"]`);
+  const target = app.querySelector(`.node[data-node="${id}"]`);
   sfx('sail');
   if (token && target && !reduceMotion) {
     ui.busy = true;
@@ -242,6 +243,7 @@ function render() {
   ui.lastScreen = ui.screen;
   app.dataset.screen = ui.screen;
   morph(app, fn() + renderOverlay());
+  if (ui.selected === null && !dragState.active) aim.classList.remove('on', 'lock');
   if (changed && !reduceMotion) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); }
   settleBars();
 }
@@ -301,23 +303,29 @@ function renderMap() {
     const cls = `node t-${n.type} ${n.done ? 'done' : ''} ${can ? 'reach' : ''} ${isCur ? 'here' : ''} ${far ? 'far' : ''}`;
     const style = `left:${(n.x * 100).toFixed(2)}%;top:${(n.y * 100).toFixed(2)}%`;
     const label = NODE_LABEL[n.type];
-    const tip = n.type !== 'start' ? `<span class="n-tip"><b>${label}</b>${NODE_DESC[n.type]}</span>` : '';
+    const tip = n.type !== 'start' && !can ? `<span class="n-tip"><b>${label}</b>${NODE_DESC[n.type]}</span>` : '';
+    const name = can && n.type !== 'port' ? `<span class="n-label">${NODE_SHORT[n.type]}</span>` : '';
     if (n.type === 'port') {
-      return `<button class="${cls} port" style="${style}" ${can ? `data-node="${n.id}"` : 'disabled'} aria-label="${label}"><span class="vignette" style="background-image:url(${img('rouille-basse')})"></span><span class="n-label">Rouille-Basse</span>${tip}</button>`;
+      return `<button class="${cls} port" style="${style}" data-key="${n.id}" ${can ? `data-node="${n.id}"` : 'disabled'} aria-label="${label}"><span class="vignette" style="background-image:url(${img('rouille-basse')})"></span><span class="n-label">Rouille-Basse</span>${tip}</button>`;
     }
-    return `<button class="${cls}" style="${style}" ${can ? `data-node="${n.id}"` : 'disabled'} aria-label="${label}">${icon(n.type)}${tip}</button>`;
+    return `<button class="${cls}" style="${style}" data-key="${n.id}" ${can ? `data-node="${n.id}"` : 'disabled'} aria-label="${label}">${icon(n.type)}${name}${tip}</button>`;
   }).join('');
   const notes = ANNOTATIONS.map((a) => `<span class="annot" style="left:${a.x * 100}%;top:${a.y * 100}%;rotate:${a.r}deg">${esc(a.t)}</span>`).join('');
   const token = cur ? `<span class="token" style="left:${(cur.x * 100).toFixed(2)}%;top:${(cur.y * 100).toFixed(2)}%" aria-hidden="true">${icon('naval')}</span>` : '';
   const crew = run.crew.map((p) => `<li class="${p.hp <= 0 ? 'ko' : ''}"><span class="face" style="background-image:url(${PIRATES[p.id].img})"></span><span class="who">${esc(PIRATES[p.id].short)}<small>${esc(PIRATES[p.id].role)}</small></span><span class="hp">${p.hp}<small>/${p.max}</small></span>${bar(`m:${p.id}`, p.hp, p.max)}</li>`).join('');
-  const legend = ['pont', 'naval', 'event', 'elite', 'marchand', 'repos'].map((t) => `<li>${icon(t)}${NODE_LABEL[t]}</li>`).join('');
+  const nexts = cur ? cur.next.map((id) => nodeById(id)).sort((a, b) => a.y - b.y) : [];
+  const where = (i) => (nexts.length === 1 ? 'Droit devant' : i === 0 ? 'Route du nord' : i === nexts.length - 1 ? 'Route du sud' : 'Route du centre');
+  const choices = nexts.map((m, i) => `
+    <li><button class="way t-${m.type}" data-node="${m.id}">${icon(m.type)}<span><i>${where(i)}</i><b>${NODE_LABEL[m.type]}</b><small>${esc(NODE_DESC[m.type])}</small></span></button></li>`).join('');
+  const step = cur ? cur.c : 0;
   return `
   ${hud()}
   <main class="map-screen">
     <section class="chart" aria-label="Les routes d'Andromède">
+      <span class="chart-img" style="background-image:url(${img('carte')})" aria-hidden="true"></span>
       <header class="chart-head">
         <h2>Les Routes d'Andromède</h2>
-        <p>${cur && cur.type === 'start' ? 'Choisis ta première route. À chaque carrefour, c\'est l\'équipage qui choisit, et chaque choix a son prix.' : 'Les pointillés partent de ta position. Survole une étape pour savoir ce qui t\'y attend.'}</p>
+        <p>Étape ${step + 1} sur 7, Rouille-Basse au bout de la route</p>
       </header>
       <div class="chart-field">
         <svg class="routes" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>
@@ -326,8 +334,8 @@ function renderMap() {
       </div>
     </section>
     <aside class="roster">
+      <section><h3>Où aller ?</h3><ul class="ways">${choices}</ul></section>
       <section><h3>L'équipage</h3><ul class="crew-list">${crew}</ul></section>
-      <section><h3>Légende</h3><ul class="legend">${legend}</ul></section>
     </aside>
   </main>`;
 }
@@ -629,7 +637,7 @@ function clickCard(i) {
   }
   if (ui.selected === i) { ui.selected = null; render(); return; }
   const alive = c.enemies.filter((e) => e.hp > 0);
-  if (cardNeedsTarget(card.id, c.mode) && alive.length > 1) { sfx('pick'); ui.selected = i; render(); return; }
+  if (cardNeedsTarget(card.id, c.mode) && alive.length > 1) { sfx('pick'); ui.selected = i; render(); aimFromSelected(lastPointer.x, lastPointer.y); return; }
   doPlay(i, cardNeedsTarget(card.id, c.mode) ? alive[0]?.uid : null);
 }
 
@@ -1156,9 +1164,22 @@ app.addEventListener('pointerdown', (e) => {
   Object.assign(dragState, { active: true, started: false, el, i: Number(el.dataset.hand), x0: e.clientX, y0: e.clientY, cx: r.left + r.width / 2, cy: r.top + r.height / 2, hover: null, ready: false });
 });
 
+// Carte choisie au clic : la flèche part de la carte et suit le pointeur jusqu'à la cible.
+const lastPointer = { x: innerWidth / 2, y: innerHeight / 2 };
+function aimFromSelected(x, y) {
+  const el = ui.selected !== null && !ui.busy ? app.querySelector('.hand .card.selected') : null;
+  if (!el) { if (!dragState.active) aim.classList.remove('on', 'lock'); return; }
+  const r = el.getBoundingClientRect();
+  aim.classList.add('on');
+  drawAim(r.left + r.width / 2, r.top + 10, x, y);
+  const under = document.elementFromPoint(x, y)?.closest('[data-enemy]');
+  aim.classList.toggle('lock', !!(under && !under.disabled));
+}
+
 document.addEventListener('pointermove', (e) => {
+  lastPointer.x = e.clientX; lastPointer.y = e.clientY;
   const st = dragState;
-  if (!st.active) return;
+  if (!st.active) { if (ui.selected !== null && ui.screen === 'combat') aimFromSelected(e.clientX, e.clientY); return; }
   const c = run?.combat;
   if (!c) { st.active = false; return; }
   const dx = e.clientX - st.x0; const dy = e.clientY - st.y0;
@@ -1168,7 +1189,7 @@ document.addEventListener('pointermove', (e) => {
     if (!card || !isPlayable(run, card)) { st.active = false; st.suppressClick = true; clickCard(st.i); return; }
     st.started = true;
     const alive = c.enemies.filter((x) => x.hp > 0);
-    st.targeted = cardNeedsTarget(card.id, c.mode) && alive.length > 1;
+    st.targeted = cardNeedsTarget(card.id, c.mode) && alive.length > 0;
     st.single = cardNeedsTarget(card.id, c.mode) ? alive[0]?.uid : null;
     ui.selected = null;
     app.querySelectorAll('.push-left, .push-right').forEach((x) => x.classList.remove('push-left', 'push-right'));
@@ -1179,6 +1200,7 @@ document.addEventListener('pointermove', (e) => {
     sfx('pick');
   }
   const above = e.clientY < st.line;
+  st.aimedAbove = above;
   if (st.targeted && above) {
     if (!st.el.classList.contains('aiming')) {
       st.el.classList.add('aiming');
@@ -1210,6 +1232,7 @@ document.addEventListener('pointerup', () => {
   st.suppressClick = true;
   setTimeout(() => { st.suppressClick = false; }, 60);
   if (st.targeted && st.hover) { const uid = st.hover; endDrag(true); doPlay(st.i, uid); return; }
+  if (st.targeted && st.single && st.aimedAbove && run.combat.enemies.filter((x) => x.hp > 0).length === 1) { endDrag(true); doPlay(st.i, st.single); return; }
   if (!st.targeted && st.ready) { endDrag(true); doPlay(st.i, st.single); return; }
   endDrag(false);
 });
@@ -1252,6 +1275,16 @@ function goLandscape() {
   if (!el.requestFullscreen) return;
   el.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
 }
+
+// Carte du voyage : survoler une route de la liste éclaire l'étape, et inversement.
+app.addEventListener('pointerover', (e) => {
+  if (ui.screen !== 'map') return;
+  const el = e.target.closest('.way, .node.reach');
+  app.querySelectorAll('.hint').forEach((x) => x.classList.remove('hint'));
+  if (!el) return;
+  const id = el.dataset.node;
+  app.querySelectorAll(`[data-node="${id}"]`).forEach((x) => x.classList.add('hint'));
+});
 
 // Préchargement discret des illustrations : aucun fond ne doit apparaître « à vide ».
 const PRELOAD = ['couverture', 'carte', 'cale', 'rouille-basse', 'phare', 'relais', 'gueule', 'bazar', 'brume', 'pulsar', 'cimetiere', 'sunny', 'gorrath', 'kirivex', 'rosso']
