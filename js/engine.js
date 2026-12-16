@@ -147,7 +147,6 @@ function hitEnemy(run, e, n) {
 function attackValue(run, base) {
   const c = run.combat;
   let n = base + (c.st.hardiesse || 0);
-  if (c.st.ruse) { n += c.st.ruse; delete c.st.ruse; }
   if (c.st.ebranle) n = Math.floor(n * 0.75);
   return Math.max(0, n);
 }
@@ -322,7 +321,7 @@ export function enemyAct(run, r, e) {
     c.feed.push({ type: 'status', s: m.apply.s, n: m.apply.n, uid: null });
   }
   if (m.addCard) for (let i = 0; i < m.addCard.n; i++) c.discard.push({ uid: newUid(), id: m.addCard.id, temp: true });
-  if (m.summon && c.enemies.filter((x) => x.hp > 0).length < 3) {
+  if (m.summon && c.enemies.filter((x) => x.hp > 0).length < 2) {
     const ne = makeEnemy(m.summon, r);
     planIntent(run, ne, r);
     c.enemies.push(ne);

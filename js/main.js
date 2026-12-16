@@ -29,22 +29,18 @@ const hash = (s) => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ 
 // ------------------------------------------------------------------ Glossaire
 
 const GLOSSARY = {
-  Garde: 'Absorbe les dégâts sur le pont. Protège tout l\'équipage, disparaît au tour suivant.',
-  Bordage: 'La Garde du navire en combat naval : absorbe les coups avant la coque.',
+  Garde: 'Bloque les dégâts du prochain tour ennemi. Protège tout l\'équipage, ou la Coque en mer.',
   Exposé: 'Subit 50 % de dégâts en plus. Diminue de 1 chaque tour.',
   Ébranlé: 'Inflige 25 % de dégâts en moins. Diminue de 1 chaque tour.',
-  Ruse: 'La prochaine attaque inflige autant de dégâts en plus, puis la Ruse est dépensée.',
   Hardiesse: 'Chaque coup inflige autant de dégâts en plus, tout le combat.',
   Provocation: 'Tous les ennemis frappent Gorrath ce tour-ci.',
-  Ordre: 'Ressource du tour : 3 Ordres pour jouer tes cartes.',
+  Ordre: 'Chaque tour, 3 Ordres pour jouer tes cartes.',
   Cohésion: 'La loyauté de l\'équipage. À 0, mutinerie.',
-  Coque: 'Les points de vie de la Veuve Rouge en combat naval.',
-  Jet: '1d20 + la statistique du pirate contre un seuil. 20 naturel : éclat. 1 naturel : catastrophe.',
-  Éclat: 'Un 20 naturel : la réussite et un bonus en plus.',
-  Catastrophe: 'Un 1 naturel : quelque chose tourne mal, quel que soit le total.',
+  Coque: 'Les points de vie du navire en combat naval.',
+  Jet: 'On lance 1d20 + la statistique du pirate. Atteindre le chiffre indiqué : réussi.',
   Feu: 'Perd X points au début de son tour, puis X diminue.',
 };
-const KW_RE = /(?<![\p{L}])(Garde|Bordage|Exposé|Ébranlé|Ruse|Hardiesse|Provocation|Ordres?|Cohésion|Coque|Jet|Éclat|Catastrophe|Feu)(?![\p{L}])/gu;
+const KW_RE = /(?<![\p{L}])(Garde|Exposé|Ébranlé|Hardiesse|Provocation|Ordres?|Cohésion|Coque|Jet|Feu)(?![\p{L}])/gu;
 const kwKey = (k) => (k === 'Ordres' ? 'Ordre' : k);
 
 function fmt(text) {
@@ -60,7 +56,7 @@ function newRun() {
   run = {
     seed,
     crew: CREW_ORDER.map((id) => ({ id, hp: PIRATES[id].hp, max: PIRATES[id].hp })),
-    hull: 60, maxHull: 60, cohesion: 4, gold: 30, cicatrice: 0,
+    hull: 70, maxHull: 70, cohesion: 4, gold: 30, cicatrice: 0,
     relics: [], deck: STARTER_DECK.map((id) => ({ uid: newUid(), id })),
     map: buildMap(), pos: 'n0-0', flags: {}, stats: { fights: 0, cards: 0 },
     combat: null,
@@ -210,7 +206,7 @@ function cardHTML(card, { mode = 'pont', both = false, playable = true, idx = nu
   const faceP = def.pont; const faceN = def.naval;
   let text; let raw;
   if (both && faceN && faceN.text !== faceP.text) {
-    text = `<span class="mode-line"><em>Pont</em>${fmt(faceP.text)}</span><span class="mode-line"><em>Naval</em>${fmt(faceN.text)}</span>`;
+    text = `<span class="mode-line"><em>Sur le pont</em>${fmt(faceP.text)}</span><span class="mode-line"><em>En mer</em>${fmt(faceN.text)}</span>`;
     raw = `${faceP.text} ${faceN.text}`;
   } else {
     raw = cardFace(id, mode).text;
@@ -397,7 +393,7 @@ function follow(next) {
   return showMap();
 }
 
-const VERDICT = { crit: 'Éclat !', ok: 'Réussite', fail: 'Échec', fumble: 'Catastrophe' };
+const VERDICT = { crit: 'Réussi, et avec panache !', ok: 'Réussi', fail: 'Raté', fumble: 'Raté, et de belle manière' };
 
 function diceHTML(r) {
   return `
@@ -523,7 +519,7 @@ function crewPanel(c) {
     ${ship}
     <ul class="pirates">${members}</ul>
     <div class="crew-status">
-      <div class="crew-guard ${c.block ? 'up' : ''}" data-guard>${icon('garde')}<b>${c.block}</b><span>${naval ? 'Bordage' : 'Garde'}</span></div>
+      <div class="crew-guard ${c.block ? 'up' : ''}" data-guard>${icon('garde')}<b>${c.block}</b><span>Garde</span></div>
       <div class="chips">${statusChips(c.st)}${c.st.provoc ? '<span class="chip good">Provocation</span>' : ''}</div>
     </div>
   </section>`;
@@ -575,7 +571,7 @@ function handHTML(c) {
   const html = c.hand.map((card, i) => {
     const off = i - (n - 1) / 2;
     const fresh = !ui.seen.has(card.uid);
-    const style = `--rot:${(off * 3.2).toFixed(2)}deg;--lift:${(off * off * 2.6).toFixed(1)}px;--d:${fresh ? (k++) * 70 : 0}ms`;
+    const style = `--rot:${(off * 2).toFixed(2)}deg;--lift:${(off * off * 2).toFixed(1)}px;--d:${fresh ? (k++) * 70 : 0}ms`;
     const h = cardHTML(card, { mode: c.mode, playable: isPlayable(run, card) && !ui.busy, idx: i, selected: ui.selected === i, style });
     return fresh ? h.replace('class="card ', 'class="card fresh ') : h;
   }).join('');
@@ -1018,9 +1014,9 @@ function renderOverlay() {
     return `<div class="overlay" role="dialog" aria-label="Le Code des pirates"><div class="overlay-inner narrow"><header class="overlay-head"><h2>Le Code des pirates</h2><button class="btn-ghost" data-action="close">Fermer</button></header>
       <div class="code-grid">
         <section><h3>Le deck, c'est l'équipage</h3><p>Chaque carte appartient à Sunny, Gorrath, Kiri'Vex ou Rosso. Un pirate à terre ne peut plus jouer ses cartes jusqu'à la fin du combat. Après la bataille, on ne laisse personne derrière : il se relève.</p></section>
-        <section><h3>Pont et naval</h3><p>Sur le pont, chaque ennemi annonce le pirate qu'il vise, et la <b>Garde</b> protège tout l'équipage. En mer, tout frappe la <b>Coque</b>, protégée par le <b>Bordage</b>. Chaque carte a ses deux versions.</p></section>
+        <section><h3>Pont et naval</h3><p>Sur le pont, chaque ennemi annonce le pirate qu'il vise, et la <b>Garde</b> protège tout l'équipage. En mer, tout frappe la <b>Coque</b> du navire, et la Garde la protège.</p></section>
         <section><h3>Les Ordres</h3><p>Trois par tour. Le sceau de cire d'une carte indique son coût. Ce qui reste en main est défaussé à la fin du tour.</p></section>
-        <section><h3>Les Jets</h3><p>Certaines cartes lancent 1d20 + la statistique du pirate contre un seuil. Sur 20 naturel, <b>Éclat</b>. Sur 1, <b>Catastrophe</b>.</p></section>
+        <section><h3>Les Jets</h3><p>Certaines cartes lancent 1d20 + la statistique du pirate. Atteindre le chiffre indiqué, c'est réussi. Un 20 réussit toujours, un 1 rate toujours.</p></section>
         <section><h3>La Cohésion</h3><p>Partages équitables et bonnes décisions la font monter, trahisons et mensonges la font baisser. À 0, c'est la mutinerie.</p></section>
         <section><h3>Le Cœur</h3><p>Le fragment permet un <b>Saut</b> par combat. Mais chaque saut fend un peu le ciel : la <b>Cicatrice</b> grandit, et les ennemis deviennent plus hardis.</p></section>
       </div></div></div>`;

@@ -27,11 +27,20 @@ Le son est entièrement synthétisé dans le navigateur (aucun fichier audio) : 
 ## Les règles en bref
 
 - Le deck, c'est l'équipage. Chaque carte appartient à un pirate de la Veuve Rouge (Sunny, Gorrath, Kiri'Vex, Rosso). Si un pirate tombe, ses cartes deviennent injouables jusqu'à la fin du combat. Après le combat, on ne laisse personne derrière : il se relève avec 20 % de ses PV.
-- Deux types de combat. Sur le pont, les ennemis visent un pirate précis (marqué « visé ») et la Garde protège tout l'équipage. En combat naval, tout frappe la coque de la Veuve Rouge, protégée par le Bordage. Chaque carte a un effet pont et un effet naval.
+- Deux types de combat. Sur le pont, les ennemis visent un pirate précis (marqué « visé ») et la Garde protège tout l'équipage. En combat naval, tout frappe la Coque de la Veuve Rouge, et la Garde la protège aussi. Quelques cartes changent d'effet en mer (réparer la Coque, par exemple) : elles l'indiquent.
 - 3 Ordres par tour pour jouer ses cartes.
-- Les Jets : certaines cartes et rencontres lancent 1d20 + la statistique du pirate contre un seuil (8, 12, 15, 18, 22). 20 naturel = éclat, 1 naturel = catastrophe.
+- Les Jets : certaines cartes et rencontres lancent 1d20 + la statistique du pirate. Atteindre le chiffre indiqué, c'est réussi. Un 20 réussit toujours, un 1 rate toujours.
 - La Cohésion (5 points) : partages injustes et trahisons la font baisser, les bonnes décisions la remontent. À 4 ou plus, une carte de plus au premier tour. À 1 ou moins, un Ordre de moins au premier tour. À 0, mutinerie.
 - Le fragment du Cœur : une fois par combat, le Saut pioche 2 cartes et donne 1 Ordre. Mais chaque Saut agrandit la Cicatrice, et tous les 2 points de Cicatrice, les ennemis gagnent 1 Hardiesse.
+
+## Équilibrage
+
+Les chiffres sont réglés par simulation : un bot joue des centaines de combats et de courses complètes (deck de départ, puis une récompense par victoire, un mouillage avant la fin). Cibles actuelles, pour ce bot qui lit parfaitement les intentions ennemies :
+
+- combats normaux : 4 à 16 PV d'équipage perdus, ou 5 à 13 de Coque ;
+- élites : environ un tiers des PV de l'équipage, ou 30 de Coque ;
+- boss Corbel avec le seul deck de départ : environ une chance sur deux ;
+- course complète : environ 70 % de victoires pour le bot, donc moins pour un joueur qui découvre le jeu.
 
 ## Organisation du code
 
